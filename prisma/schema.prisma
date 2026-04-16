@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id              Int        @id @default(autoincrement())
+  employeeId      String?    @unique
+  name            String
+  email           String     @unique
+  department      String?
+  designation     String?
+  dateOfBirth     DateTime?
+  joiningDate     DateTime?
+  workAnniversary DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  emailLogs       EmailLog[]
+}
+
+model Event {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  eventDate   DateTime
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  emailLogs   EmailLog[]
+}
+
+model Template {
+  id        Int       @id @default(autoincrement())
+  name      String
+  subject   String
+  body      String
+  type      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  emailLogs EmailLog[]
+}
+
+model EmailLog {
+  id          Int       @id @default(autoincrement())
+  type        String
+  recipient   String
+  subject     String
+  body        String
+  status      String
+  error       String?
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  employeeId  Int?
+  employee    Employee? @relation(fields: [employeeId], references: [id])
+
+  eventId     Int?
+  event       Event?    @relation(fields: [eventId], references: [id])
+
+  templateId  Int?
+  template    Template? @relation(fields: [templateId], references: [id])
+}
